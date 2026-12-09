@@ -16,7 +16,17 @@ if FILE_UPLOAD_STORAGE == FileUploadStorage.LOCAL:
 if FILE_UPLOAD_STORAGE == FileUploadStorage.S3:
     # Using django-storages
     # https://django-storages.readthedocs.io/en/latest/backends/amazon-S3.html
-    DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+    # `DEFAULT_FILE_STORAGE` was removed in Django 5.1 in favor of `STORAGES`
+    # https://docs.djangoproject.com/en/5.2/ref/settings/#std-setting-STORAGES
+    # `STORAGES` replaces Django's default as a whole, so `staticfiles` has to be listed too.
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
     AWS_S3_ACCESS_KEY_ID = env("AWS_S3_ACCESS_KEY_ID")
     AWS_S3_SECRET_ACCESS_KEY = env("AWS_S3_SECRET_ACCESS_KEY")
